@@ -1,0 +1,1229 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>قانون مور | مشروع بحثي</title>
+<meta name="description" content="Moore's Law interactive lessons · دروس تفاعلية عن قانون مور من الصفر">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=IBM+Plex+Mono:wght@500&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: sticky bar with scroll progress, dark hero with live network canvas,
+   then lesson bands that alternate between theme surface and deep purple.
+   Palette: deep violet grounds, bright violet for emphasis, turquoise for real data. */
+:root{
+  --bg:#F6F3FF; --bg2:#EDE7FF; --surface:#FFFFFF; --surface2:#F0EBFF;
+  --fg:#1A1040; --muted:#5A4E88; --line:rgba(76,29,149,.18);
+  --p:#6D28D9; --p-soft:#8B5CF6; --p-text:#5B21B6; --pl:#6D28D9;
+  --t:#14B8A6; --t-text:#0B6F66; --btn:#7C3AED; --btn-hover:#6D28D9; --on-btn:#FFFFFF;
+  --ok:#15803D; --bad:#B42318; --glow:rgba(124,58,237,.16);
+  --font-body:"Cairo","Segoe UI",Tahoma,sans-serif;
+  --font-display:"Space Grotesk","Cairo",sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  color-scheme:light;
+}
+:root[data-theme="dark"],.band-dark{
+  --bg:#0C0720; --bg2:#130A33; --surface:#1A1042; --surface2:#231656;
+  --fg:#F4F1FF; --muted:#BAAFE2; --line:rgba(167,139,250,.26);
+  --p:#8B5CF6; --p-soft:#A78BFA; --p-text:#C4B5FD; --pl:#A78BFA;
+  --t:#2DD4BF; --t-text:#5EEAD4; --btn:#7C3AED; --btn-hover:#8B5CF6;
+  --ok:#4ADE80; --bad:#F87171; --glow:rgba(45,212,191,.18);
+  color-scheme:dark;
+}
+:root[data-theme="dark"]{color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:7rem}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:1rem;line-height:1.8;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:var(--font-display);line-height:1.35;margin:0;text-wrap:balance}
+h1{font-size:clamp(1.9rem,6vw,3.3rem);font-weight:800}
+h2{font-size:clamp(1.5rem,4.4vw,2.3rem);font-weight:800;margin-bottom:1.25rem}
+h2::after{content:"";display:block;width:56px;height:4px;margin-top:.6rem;border-radius:2px;background:linear-gradient(90deg,var(--p-soft),var(--t))}
+h3{font-size:1.15rem;font-weight:700}
+p{margin:0 0 1rem}
+a{color:inherit}
+.muted{color:var(--muted)}
+.wrap{max-width:1080px;margin-inline:auto;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
+.narrow{max-width:68ch}
+:focus-visible{outline:3px solid var(--t);outline-offset:2px}
+
+/* header */
+.top{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.prog{position:absolute;inset-inline-start:0;bottom:-1px;height:3px;width:0;background:linear-gradient(90deg,var(--p-soft),var(--t));box-shadow:0 0 12px var(--t)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding-block:.5rem}
+.brand{display:flex;align-items:center;gap:.5rem;font-family:var(--font-display);font-weight:800;font-size:1.1rem;text-decoration:none}
+.brand svg{color:var(--t)}
+.tools{display:flex;gap:.5rem}
+.navstrip{display:flex;gap:1.3rem;overflow-x:auto;padding-block:.2rem .55rem;scrollbar-width:none}
+.navstrip::-webkit-scrollbar{display:none}
+.navstrip a{white-space:nowrap;text-decoration:none;color:var(--muted);font-weight:600;font-size:.92rem}
+.navstrip a:hover{color:var(--fg)}
+
+/* buttons */
+.btn{font:inherit;font-weight:700;border:1px solid var(--line);background:transparent;color:var(--fg);padding:.55rem 1.1rem;border-radius:8px;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;transition:transform .15s,border-color .15s,background .15s}
+.btn:hover{border-color:var(--t);transform:translateY(-1px)}
+.btn.primary{background:var(--btn);color:var(--on-btn);border-color:transparent;box-shadow:0 6px 20px -6px var(--btn)}
+.btn.primary:hover{background:var(--btn-hover)}
+.btn.small{min-height:40px;padding:.3rem .8rem;font-size:.9rem}
+
+/* bands */
+.band-dark{color:var(--fg);background:radial-gradient(70% 60% at 85% 0%,rgba(124,58,237,.34),transparent 70%),radial-gradient(50% 40% at 5% 100%,rgba(45,212,191,.14),transparent 70%),linear-gradient(180deg,#0C0720,#150B38)}
+.sec{padding-block:3.5rem;position:relative}
+.sec.alt{background:var(--surface2);border-block:1px solid var(--line)}
+.eyebrow{font-family:var(--font-mono);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--t-text);margin-bottom:.75rem}
+
+/* cards */
+.card{background:color-mix(in srgb,var(--surface) 88%,transparent);border:1px solid var(--line);border-radius:14px;padding:1.2rem}
+
+/* hero */
+.hero{position:relative;padding-block:2.75rem 3.5rem;overflow:hidden}
+#net{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hero-grid{position:relative;display:grid;gap:2rem;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.hero-grid{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);align-items:center}}
+.lead{font-size:1.1rem;color:var(--muted);margin-top:1rem;max-width:44ch}
+.counter-box{margin-block:1.5rem}
+.counter{font-family:var(--font-mono);font-size:clamp(1.5rem,7.4vw,3.5rem);font-weight:500;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;line-height:1.25;text-align:start;background:linear-gradient(90deg,var(--p-soft),var(--t));-webkit-background-clip:text;background-clip:text;color:transparent}
+.counter-label{font-weight:700;margin:0}
+.counter-range{color:var(--muted);font-size:.92rem;margin:0}
+.cta{display:flex;flex-wrap:wrap;gap:.75rem}
+.by{margin:1.25rem 0 0;color:var(--muted);font-size:.95rem}
+.by b{color:var(--t-text)}
+.dbl h2{font-size:1.2rem;margin-bottom:.25rem}
+.dbl h2::after{display:none}
+.dbl p{font-size:.92rem}
+.grid256{display:grid;grid-template-columns:repeat(16,1fr);gap:3px;max-width:340px;margin-block:.75rem}
+.grid256 i{display:block;aspect-ratio:1;background:var(--line);border-radius:1px;transition:background .25s,box-shadow .25s}
+.grid256 i.on{background:var(--t);box-shadow:0 0 6px var(--glow)}
+.dbl-state{font-family:var(--font-mono);font-size:.9rem;margin-bottom:.75rem!important}
+
+/* reveal */
+.rv.pre{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
+.rv.pre.in{opacity:1;transform:none}
+
+/* basics */
+.demo{display:grid;gap:1.25rem;grid-template-columns:minmax(0,1fr);margin-block:1.5rem}
+@media(min-width:860px){.demo{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.circuit{display:flex;align-items:center;gap:0;direction:ltr;margin-block:1rem}
+.swbtn{flex:none;width:92px;height:50px;border-radius:30px;background:var(--surface2);border:1px solid var(--line);position:relative;cursor:pointer;direction:ltr;padding:0}
+.swbtn .knob{position:absolute;top:6px;left:6px;width:36px;height:36px;border-radius:50%;background:var(--muted);transition:transform .25s,background .25s}
+.swbtn[aria-checked="true"]{background:color-mix(in srgb,var(--t) 28%,var(--surface2));border-color:var(--t)}
+.swbtn[aria-checked="true"] .knob{transform:translateX(42px);background:var(--t)}
+.wire{flex:1;height:4px;background:var(--line);transition:background .25s,box-shadow .25s;min-width:24px}
+.wire.on{background:var(--t);box-shadow:0 0 10px var(--t)}
+.bulb{flex:none;width:58px;height:58px;border-radius:50%;background:var(--surface2);border:1px solid var(--line);transition:background .25s,box-shadow .25s}
+.bulb.on{background:var(--t);box-shadow:0 0 34px 8px color-mix(in srgb,var(--t) 55%,transparent);border-color:transparent}
+.state{font-family:var(--font-mono);font-size:1rem;color:var(--t-text);margin:0}
+.bits{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;direction:ltr;margin-block:1rem}
+.bitcol{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.bitval{font-family:var(--font-mono);font-size:.78rem;color:var(--muted)}
+.bit{font:inherit;font-family:var(--font-mono);font-size:1.15rem;width:100%;min-height:52px;border-radius:8px;border:1px solid var(--line);background:var(--surface2);color:var(--muted);cursor:pointer;transition:background .2s,color .2s,box-shadow .2s}
+.bit[aria-pressed="true"]{background:var(--t);color:#04211E;border-color:transparent;box-shadow:0 0 14px var(--glow)}
+.out{display:flex;gap:1.5rem;flex-wrap:wrap;margin-block:.75rem}
+.out div{display:flex;flex-direction:column}
+.out span{font-size:.85rem;color:var(--muted)}
+.out b{font-family:var(--font-mono);font-size:1.8rem;font-weight:500;color:var(--p-text);line-height:1.3;direction:ltr;text-align:start}
+.row-btns{display:flex;gap:.6rem;flex-wrap:wrap}
+.three{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-block:1.5rem}
+.three .card h3{color:var(--p-text);margin-bottom:.35rem}
+.three .card p{margin:0;color:var(--muted)}
+
+/* scale */
+.scale{display:grid;gap:.9rem;margin-block:1.5rem}
+.srow{display:grid;gap:.3rem}
+.slab{display:flex;justify-content:space-between;gap:1rem;font-size:.95rem;flex-wrap:wrap}
+.slab b{font-weight:600}
+.slab span{font-family:var(--font-mono);color:var(--t-text);direction:ltr}
+.sbar{height:12px;background:var(--line);border-radius:6px;overflow:hidden;direction:ltr}
+.sbar i{display:block;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,var(--p),var(--t));transition:width 1.3s cubic-bezier(.2,.7,.2,1)}
+.scale.in .sbar i{width:var(--w)}
+.bigfact{font-size:1.2rem;font-weight:700;border-inline-start:4px solid var(--t);padding-inline-start:1rem;margin-block:1.5rem;max-width:56ch}
+
+/* law + timeline */
+.facts{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));margin-block:1.5rem}
+.fact .fy{font-family:var(--font-mono);font-size:1.8rem;color:var(--p-text);line-height:1.3}
+.fact p{margin:0;color:var(--muted)}
+.tl{list-style:none;margin:2rem 0 0;padding:0;border-inline-start:2px solid var(--line);padding-inline-start:1.5rem;display:grid;gap:1.25rem;max-width:720px}
+.tl li{position:relative}
+.tl li::before{content:"";position:absolute;inset-inline-start:calc(-1.5rem - 7px);top:.55rem;width:12px;height:12px;border-radius:50%;background:var(--t);box-shadow:0 0 0 4px var(--bg),0 0 12px var(--t)}
+.tl time{font-family:var(--font-mono);color:var(--p-text);font-size:1.05rem}
+.tl p{margin:0;color:var(--muted)}
+
+/* chessboard */
+.board{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;max-width:360px;direction:ltr;margin-block:1rem}
+.board i{aspect-ratio:1;background:var(--line);border-radius:2px;transition:background .15s}
+.board i.on{background:var(--p-soft)}
+.board i.last{background:var(--t);box-shadow:0 0 10px var(--t)}
+.bdctl{display:flex;align-items:center;gap:1rem;direction:ltr;max-width:520px}
+.bdctl output{font-family:var(--font-mono);font-size:1.3rem;min-width:2.6ch}
+.bdctl input{flex:1;min-width:0;accent-color:var(--t);height:44px}
+.bdout{display:grid;gap:.75rem;margin-block:1rem;max-width:620px}
+.bdout div{display:flex;flex-direction:column}
+.bdout span{font-size:.9rem;color:var(--muted)}
+.bdout b{font-family:var(--font-mono);font-weight:500;font-size:clamp(1.05rem,4.6vw,1.6rem);color:var(--p-text);direction:ltr;text-align:start;overflow-wrap:anywhere}
+
+/* explorer */
+.ctrl{display:grid;gap:1rem;margin-block:1.25rem}
+.lbl{display:block;font-weight:700;margin-bottom:.4rem}
+.seg{display:flex;flex-wrap:wrap;gap:.5rem}
+.seg button{font:inherit;font-weight:600;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:.4rem .9rem;min-height:44px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--btn);color:var(--on-btn);border-color:transparent}
+.yearrow{display:flex;align-items:center;gap:1rem;direction:ltr}
+.yearrow output{font-family:var(--font-mono);font-size:1.4rem;min-width:4.2ch}
+.yearrow input{flex:1;min-width:0;accent-color:var(--t);height:44px}
+.chartbox{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:.5rem;max-width:760px;direction:ltr}
+.chartbox svg{display:block;width:100%;height:auto}
+.g{stroke:var(--line);stroke-width:1}
+.tk{fill:var(--muted);font:9px var(--font-mono)}
+.pl{fill:none;stroke:var(--pl);stroke-width:2.6}
+.mk{stroke:var(--fg);stroke-opacity:.45;stroke-dasharray:3 3}
+.pd{fill:var(--pl);stroke:var(--surface);stroke-width:2}
+.cp{fill:var(--t);stroke:var(--surface);stroke-width:1.5}
+.cp.on{stroke:var(--fg);stroke-width:2}
+.cl{fill:var(--fg);font:600 10px var(--font-body)}
+.readout{font-size:1.15rem;font-weight:700;margin:1.25rem 0 .25rem}
+.legend{display:flex;flex-wrap:wrap;gap:1rem;font-size:.9rem;color:var(--muted);margin-top:.75rem}
+.legend span::before{content:"";display:inline-block;width:.9rem;height:.5rem;margin-inline-end:.4rem;background:var(--pl);vertical-align:middle}
+.legend span.c2::before{background:var(--t);height:.7rem;width:.7rem;border-radius:50%}
+.chips{display:grid;gap:.5rem;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));margin-top:1.5rem}
+.chip{font:inherit;text-align:start;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:.6rem .8rem;cursor:pointer;display:grid;grid-template-columns:auto 1fr;column-gap:.75rem;min-height:56px}
+.chip[aria-pressed="true"]{border-color:var(--t);box-shadow:inset 0 0 0 1px var(--t)}
+.chip .cy{font-family:var(--font-mono);color:var(--p-text);grid-row:span 2;align-self:center}
+.chip .cn{font-weight:700;line-height:1.4}
+.chip .cc{font-size:.85rem;color:var(--muted);line-height:1.4}
+
+/* accordions + glossary */
+.cols{display:grid;gap:2rem;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cols h3{color:var(--p-text);margin-bottom:.5rem}
+details{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;list-style:none;padding:.85rem 0;font-weight:700;display:flex;justify-content:space-between;gap:1rem;min-height:44px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-family:var(--font-mono);color:var(--t-text)}
+details[open] summary::after{content:"–"}
+details p{color:var(--muted);margin-bottom:1rem}
+.search{font:inherit;width:100%;max-width:420px;min-height:48px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg);padding:.5rem 1rem;margin-block:.5rem 1rem}
+.gl{max-width:760px}
+
+/* next */
+.next-grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));margin-top:1.5rem}
+.ncard{transition:transform .2s,border-color .2s,box-shadow .2s}
+.ncard:hover{transform:translateY(-3px);border-color:var(--t);box-shadow:0 10px 30px -12px var(--glow)}
+.ncard h3{margin-bottom:.4rem;color:var(--p-text)}
+.ncard p{margin:0;color:var(--muted)}
+
+/* quiz */
+.quiz{max-width:680px;padding:1.4rem}
+.qn{font-family:var(--font-mono);font-size:.85rem;color:var(--t-text)}
+.opts{display:grid;gap:.6rem;margin-block:1rem}
+.opt{font:inherit;text-align:start;background:transparent;color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:.65rem .9rem;cursor:pointer;min-height:48px}
+.opt:hover:not(:disabled){border-color:var(--t)}
+.opt:disabled{cursor:default;color:var(--fg)}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,transparent)}
+.opt.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent)}
+.exp{color:var(--muted)}
+.score{font-family:var(--font-mono);font-size:1.8rem;color:var(--t-text)}
+
+/* team */
+.builder{display:flex;align-items:center;gap:1.1rem;padding:1.4rem;border-radius:16px;border:1px solid var(--t);background:linear-gradient(135deg,color-mix(in srgb,var(--p) 30%,transparent),color-mix(in srgb,var(--t) 16%,transparent));box-shadow:0 12px 40px -16px var(--glow)}
+.av{flex:none;width:48px;height:48px;border-radius:12px;display:grid;place-items:center;font-family:var(--font-display);font-weight:800;font-size:1.2rem;color:#fff;background:linear-gradient(135deg,var(--btn),var(--t))}
+.av.big{width:68px;height:68px;font-size:1.8rem;border-radius:16px}
+.role{margin:0;font-size:.85rem;color:var(--t-text);font-weight:600}
+.bname{font-size:clamp(1.25rem,4.6vw,1.9rem);font-weight:800;line-height:1.4}
+.members{list-style:none;padding:0;margin:1.25rem 0 0;display:grid;gap:.9rem;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.mem{display:flex;align-items:center;gap:.9rem;padding:1rem;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--surface) 80%,transparent)}
+.mname{margin:0;font-weight:700;line-height:1.5}
+.sources{font-size:.9rem;color:var(--muted);margin-top:2rem;padding-inline-start:1.2rem}
+.sources li{margin-bottom:.3rem;direction:ltr;text-align:left}
+footer{padding-block:1.5rem 2.5rem;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
+
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="#top">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>
+      <span data-i18n="brand"></span>
+    </a>
+    <div class="tools">
+      <button class="btn small" id="btnTheme" type="button"></button>
+      <button class="btn small" id="btnLang" type="button"></button>
+    </div>
+  </div>
+  <nav class="wrap navstrip">
+    <a href="#basics" data-i18n="nav_basics"></a>
+    <a href="#scale" data-i18n="nav_scale"></a>
+    <a href="#law" data-i18n="nav_law"></a>
+    <a href="#computer-history" data-i18n="nav_history"></a>
+    <a href="#double" data-i18n="nav_double"></a>
+    <a href="#explore" data-i18n="nav_explore"></a>
+    <a href="#why" data-i18n="nav_why"></a>
+    <a href="#next" data-i18n="nav_next"></a>
+    <a href="#gloss" data-i18n="nav_gloss"></a>
+    <a href="#quiz" data-i18n="nav_quiz"></a>
+    <a href="#team" data-i18n="nav_team"></a>
+  </nav>
+  <div class="prog" id="prog"></div>
+</header>
+
+<main id="top">
+  <section class="hero band-dark" id="hero">
+    <canvas id="net" aria-hidden="true"></canvas>
+    <div class="wrap hero-grid">
+      <div>
+        <p class="eyebrow" data-i18n="hero_eyebrow"></p>
+        <h1 data-i18n="hero_title"></h1>
+        <p class="lead" data-i18n="hero_sub"></p>
+        <div class="counter-box">
+          <div class="counter" id="counter">208,000,000,000</div>
+          <p class="counter-label" data-i18n="counter_label"></p>
+          <p class="counter-range" data-i18n="counter_range"></p>
+        </div>
+        <div class="cta">
+          <a class="btn primary" href="#basics" data-i18n="cta1"></a>
+          <a class="btn" href="#quiz" data-i18n="cta2"></a>
+        </div>
+        <p class="by" id="heroBy"></p>
+      </div>
+      <div class="card dbl" aria-live="polite">
+        <h2 data-i18n="dbl_title"></h2>
+        <p class="muted" data-i18n="dbl_hint"></p>
+        <div class="grid256" id="grid256" aria-hidden="true"></div>
+        <p class="dbl-state" id="dblState"></p>
+        <button class="btn primary" id="dblBtn" type="button"></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="basics">
+    <div class="wrap">
+      <h2 class="rv" data-i18n="b_h"></h2>
+      <p class="narrow rv" data-i18n="b_p1"></p>
+      <div class="demo">
+        <div class="card rv">
+          <h3 data-i18n="sw_h"></h3>
+          <p class="muted" data-i18n="sw_hint"></p>
+          <div class="circuit">
+            <button class="swbtn" id="sw" type="button" role="switch" aria-checked="false"><span class="knob"></span></button>
+            <div class="wire" id="wire"></div>
+            <div class="bulb" id="bulb"></div>
+          </div>
+          <p class="state" id="swState"></p>
+          <p class="muted" style="margin-top:.75rem;margin-bottom:0" data-i18n="sw_note"></p>
+        </div>
+        <div class="card rv">
+          <h3 data-i18n="bin_h"></h3>
+          <p class="muted" data-i18n="bin_p"></p>
+          <div class="bits" id="bits"></div>
+          <div class="out">
+            <div><span data-i18n="bin_dec"></span><b id="binDec">0</b></div>
+            <div><span data-i18n="bin_char"></span><b id="binChar">—</b></div>
+          </div>
+          <div class="row-btns">
+            <button class="btn small" id="binA" type="button"></button>
+            <button class="btn small" id="binReset" type="button"></button>
+          </div>
+          <p class="muted" style="margin-top:.9rem;margin-bottom:0;font-size:.92rem" data-i18n="bin_note"></p>
+        </div>
+      </div>
+      <div class="three">
+        <div class="card rv"><h3 data-i18n="c1_t"></h3><p data-i18n="c1_d"></p></div>
+        <div class="card rv"><h3 data-i18n="c2_t"></h3><p data-i18n="c2_d"></p></div>
+        <div class="card rv"><h3 data-i18n="c3_t"></h3><p data-i18n="c3_d"></p></div>
+      </div>
+      <p class="narrow rv" data-i18n="b_p3"></p>
+    </div>
+  </section>
+
+  <section class="sec band-dark" id="scale">
+    <div class="wrap">
+      <h2 class="rv" data-i18n="sc_h"></h2>
+      <p class="narrow muted rv" data-i18n="sc_p"></p>
+      <div class="scale rv" id="scaleRows"></div>
+      <p class="bigfact rv" data-i18n="sc_fact"></p>
+      <p class="muted narrow" style="font-size:.92rem" data-i18n="sc_note"></p>
+    </div>
+  </section>
+
+  <section class="sec" id="law">
+    <div class="wrap">
+      <h2 class="rv" data-i18n="what_h"></h2>
+      <div class="narrow rv">
+        <p data-i18n="what_p1"></p>
+        <p data-i18n="what_p2"></p>
+      </div>
+      <div class="facts">
+        <div class="card fact rv"><div class="fy">1965</div><p data-i18n="fact1"></p></div>
+        <div class="card fact rv"><div class="fy">1975</div><p data-i18n="fact2"></p></div>
+        <div class="card fact rv"><div class="fy">2023</div><p data-i18n="fact3"></p></div>
+      </div>
+      <p class="narrow rv" data-i18n="what_p3"></p>
+      <h3 style="margin-top:2.5rem" data-i18n="tl_h"></h3>
+      <ol class="tl" id="tl"></ol>
+    </div>
+  </section>
+
+<section class="sec band-dark" id="computer-history">
+    <div class="wrap">
+      <p class="eyebrow rv" data-i18n="hist_eyebrow"></p>
+      <h2 class="rv" data-i18n="hist_h"></h2>
+      <p class="narrow muted rv" data-i18n="hist_intro"></p>
+      <div class="facts">
+        <div class="card fact rv"><div class="fy">1940s</div><p data-i18n="hist_1"></p></div>
+        <div class="card fact rv"><div class="fy">1950s–60s</div><p data-i18n="hist_2"></p></div>
+        <div class="card fact rv"><div class="fy">1960s–70s</div><p data-i18n="hist_3"></p></div>
+        <div class="card fact rv"><div class="fy">1970s–90s</div><p data-i18n="hist_4"></p></div>
+        <div class="card fact rv"><div class="fy">2000s–Today</div><p data-i18n="hist_5"></p></div>
+      </div>
+      <h3 class="rv" style="margin-top:2.5rem" data-i18n="hist_timeline_h"></h3>
+      <ol class="tl rv">
+        <li><time>1944–1946</time><p data-i18n="hist_m1"></p></li>
+        <li><time>1954–1958</time><p data-i18n="hist_m2"></p></li>
+        <li><time>1958–1960s</time><p data-i18n="hist_m3"></p></li>
+        <li><time>1971</time><p data-i18n="hist_m4"></p></li>
+        <li><time>1980s–1990s</time><p data-i18n="hist_m5"></p></li>
+        <li><time>2000s</time><p data-i18n="hist_m6"></p></li>
+        <li><time>2010s–Today</time><p data-i18n="hist_m7"></p></li>
+      </ol>
+      <h3 class="rv" style="margin-top:2.5rem" data-i18n="hist_energy_h"></h3>
+      <p class="narrow muted rv" data-i18n="hist_energy_intro"></p>
+      <div class="card rv" style="overflow-x:auto">
+        <table style="width:100%;border-collapse:collapse;min-width:620px">
+          <thead><tr>
+            <th style="text-align:start;padding:.75rem;border-bottom:1px solid var(--line)" data-i18n="hist_th1"></th>
+            <th style="text-align:start;padding:.75rem;border-bottom:1px solid var(--line)" data-i18n="hist_th2"></th>
+            <th style="text-align:start;padding:.75rem;border-bottom:1px solid var(--line)" data-i18n="hist_th3"></th>
+            <th style="text-align:start;padding:.75rem;border-bottom:1px solid var(--line)" data-i18n="hist_th4"></th>
+          </tr></thead>
+          <tbody>
+            <tr><td style="padding:.75rem;border-bottom:1px solid var(--line)">1940s</td><td style="padding:.75rem;border-bottom:1px solid var(--line)" data-i18n="hist_e1"></td><td style="padding:.75rem;border-bottom:1px solid var(--line)">~150 kW</td><td style="padding:.75rem;border-bottom:1px solid var(--line)" data-i18n="hist_e1v"></td></tr>
+            <tr><td style="padding:.75rem;border-bottom:1px solid var(--line)">1950s–60s</td><td style="padding:.75rem;border-bottom:1px solid var(--line)" data-i18n="hist_e2"></td><td style="padding:.75rem;border-bottom:1px solid var(--line)" data-i18n="hist_e2p"></td><td style="padding:.75rem;border-bottom:1px solid var(--line)" data-i18n="hist_e2v"></td></tr>
+            <tr><td style="padding:.75rem;border-bottom:1px solid var(--line)">1970s–90s</td><td style="padding:.75rem;border-bottom:1px solid var(--line)" data-i18n="hist_e3"></td><td style="padding:.75rem;border-bottom:1px solid var(--line)" data-i18n="hist_e3p"></td><td style="padding:.75rem;border-bottom:1px solid var(--line)" data-i18n="hist_e3v"></td></tr>
+            <tr><td style="padding:.75rem;border-bottom:1px solid var(--line)">2000s–2010s</td><td style="padding:.75rem;border-bottom:1px solid var(--line)" data-i18n="hist_e4"></td><td style="padding:.75rem;border-bottom:1px solid var(--line)" data-i18n="hist_e4p"></td><td style="padding:.75rem;border-bottom:1px solid var(--line)" data-i18n="hist_e4v"></td></tr>
+            <tr><td style="padding:.75rem">Modern accelerators</td><td style="padding:.75rem" data-i18n="hist_e5"></td><td style="padding:.75rem" data-i18n="hist_e5p"></td><td style="padding:.75rem" data-i18n="hist_e5v"></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted narrow rv" style="font-size:.9rem;margin-top:1rem" data-i18n="hist_caveat"></p>
+      <h3 class="rv" style="margin-top:2rem" data-i18n="hist_takeaway_h"></h3>
+      <p class="narrow rv" data-i18n="hist_takeaway"></p>
+      <ul class="sources rv">
+        <li><a href="https://www.nationalacademies.org/read/12980/chapter/6" target="_blank" rel="noopener">National Academies — Basic Technology Scaling</a></li>
+        <li><a href="https://www.americanscientist.org/article/the-computer-and-the-dynamo" target="_blank" rel="noopener">American Scientist — The Computer and the Dynamo</a></li>
+        <li><a href="https://ees2.slac.stanford.edu/sites/default/files/2023-12/2%20-%20Shankar.pdf" target="_blank" rel="noopener">Stanford / SLAC — Microprocessors (1990–2020), energy per switching event</a></li>
+        <li><a href="https://academic.oup.com/ooenergy/article/doi/10.1093/ooenergy/oiac011/6961587" target="_blank" rel="noopener">Open Energy — Koomey’s Law and computation efficiency</a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sec alt" id="double">
+    <div class="wrap">
+      <h2 class="rv" data-i18n="dd_h"></h2>
+      <p class="narrow rv" data-i18n="dd_p"></p>
+      <div class="card rv" style="max-width:720px">
+        <div class="board" id="board" aria-hidden="true"></div>
+        <label class="lbl" for="bdRange" data-i18n="dd_square"></label>
+        <div class="bdctl"><output id="bdSq" for="bdRange">10</output><input id="bdRange" type="range" min="1" max="64" step="1" value="10"></div>
+        <div class="bdout">
+          <div><span data-i18n="dd_here"></span><b id="bdHere"></b></div>
+          <div><span data-i18n="dd_total"></span><b id="bdTotal"></b></div>
+        </div>
+      </div>
+      <p class="narrow rv" style="margin-top:1.5rem" data-i18n="dd_p2"></p>
+    </div>
+  </section>
+
+  <section class="sec" id="explore">
+    <div class="wrap">
+      <h2 class="rv" data-i18n="ex_h"></h2>
+      <p class="narrow muted rv" data-i18n="ex_p"></p>
+      <div class="ctrl">
+        <div>
+          <span class="lbl" data-i18n="ex_period"></span>
+          <div class="seg" id="periods" role="group"></div>
+        </div>
+        <div>
+          <label class="lbl" for="year" data-i18n="ex_year"></label>
+          <div class="yearrow"><output id="yearOut" for="year">2024</output><input id="year" type="range" min="1971" max="2030" step="1" value="2024"></div>
+        </div>
+      </div>
+      <div class="chartbox"><svg id="chart" viewBox="0 0 420 320" role="img"></svg></div>
+      <div class="legend"><span data-i18n="lg_line"></span><span class="c2" data-i18n="lg_dots"></span></div>
+      <p class="readout" id="readout"></p>
+      <p class="muted" id="doublings"></p>
+      <p class="muted" id="check"></p>
+      <p class="muted narrow" data-i18n="ex_cap"></p>
+      <h3 style="margin-top:2rem" data-i18n="chips_h"></h3>
+      <div class="chips" id="chips"></div>
+      <p class="muted" style="margin-top:1rem;font-size:.9rem" data-i18n="chips_note"></p>
+    </div>
+  </section>
+
+  <section class="sec alt" id="why">
+    <div class="wrap">
+      <h2 class="rv" data-i18n="why_h"></h2>
+      <div class="cols">
+        <div>
+          <h3 data-i18n="why_good"></h3>
+          <details><summary data-i18n="w1_t"></summary><p data-i18n="w1_d"></p></details>
+          <details><summary data-i18n="w2_t"></summary><p data-i18n="w2_d"></p></details>
+        </div>
+        <div>
+          <h3 data-i18n="why_bad"></h3>
+          <details><summary data-i18n="s1_t"></summary><p data-i18n="s1_d"></p></details>
+          <details><summary data-i18n="s2_t"></summary><p data-i18n="s2_d"></p></details>
+          <details><summary data-i18n="s3_t"></summary><p data-i18n="s3_d"></p></details>
+          <details><summary data-i18n="s4_t"></summary><p data-i18n="s4_d"></p></details>
+          <details><summary data-i18n="s5_t"></summary><p data-i18n="s5_d"></p></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec band-dark" id="next">
+    <div class="wrap">
+      <h2 class="rv" data-i18n="nx_h"></h2>
+      <p class="narrow muted rv" data-i18n="nx_p"></p>
+      <div class="next-grid">
+        <div class="card ncard rv"><h3 data-i18n="n1_t"></h3><p data-i18n="n1_d"></p></div>
+        <div class="card ncard rv"><h3 data-i18n="n2_t"></h3><p data-i18n="n2_d"></p></div>
+        <div class="card ncard rv"><h3 data-i18n="n3_t"></h3><p data-i18n="n3_d"></p></div>
+        <div class="card ncard rv"><h3 data-i18n="n4_t"></h3><p data-i18n="n4_d"></p></div>
+        <div class="card ncard rv"><h3 data-i18n="n5_t"></h3><p data-i18n="n5_d"></p></div>
+        <div class="card ncard rv"><h3 data-i18n="n6_t"></h3><p data-i18n="n6_d"></p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="gloss">
+    <div class="wrap">
+      <h2 class="rv" data-i18n="gl_h"></h2>
+      <p class="muted narrow" data-i18n="gl_p"></p>
+      <input class="search" id="glq" type="search" autocomplete="off">
+      <div class="gl" id="glList"></div>
+    </div>
+  </section>
+
+  <section class="sec alt" id="quiz">
+    <div class="wrap">
+      <h2 class="rv" data-i18n="qz_h"></h2>
+      <p class="muted" data-i18n="qz_p"></p>
+      <div class="card quiz" id="quizBox" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="sec band-dark" id="team">
+    <div class="wrap">
+      <h2 class="rv" data-i18n="team_h"></h2>
+      <div class="builder rv" id="builder"></div>
+      <p class="muted" id="school" style="margin-top:.9rem"></p>
+      <p class="lbl" style="margin-top:1.5rem" data-i18n="team_members"></p>
+      <ul class="members" id="members"></ul>
+      <p class="lbl" style="margin-top:2.5rem" data-i18n="sources_h"></p>
+      <ul class="sources">
+        <li>Moore, G. E. (1965). Cramming more components onto integrated circuits. Electronics, 38(8).</li>
+        <li>Moore, G. E. (1975). Progress in digital integrated electronics. IEEE International Electron Devices Meeting.</li>
+        <li>Our World in Data: Moore's Law and transistor counts.</li>
+        <li>Chip specifications published by Intel, Apple and NVIDIA.</li>
+      </ul>
+      <p class="muted" style="font-size:.9rem" data-i18n="src_note"></p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap" id="footer"></div>
+</footer>
+
+<script>
+/* ============================================================
+   عدّل هذا الجزء فقط لتغيير الأسماء
+   EDIT THIS BLOCK ONLY to change the names
+   ============================================================ */
+const SITE = {
+  builder: { ar: "عمر طه فايد عبد السلام", en: "Omar Taha Fayed Abdelsalam" },
+  school:  { ar: "", en: "" },
+  year:    "2026",
+  team: [
+    { ar: "إبراهيم أيمن إبراهيم أبو العزم",  en: "Ibrahim Ayman Ibrahim Abu El-Azm" },
+    { ar: "محمد عمرو محمد محمود",            en: "Mohamed Amr Mohamed Mahmoud" },
+    { ar: "مهند فؤاد عبد الحكيم عبد الخالق", en: "Mohannad Fouad Abdel Hakim Abdel Khalek" },
+    { ar: "كريم حسن نبيل محمد",              en: "Karim Hassan Nabil Mohamed" }
+  ]
+};
+
+/* ---------- translations ---------- */
+const T = {
+ar: {
+  title:"قانون مور | مشروع بحثي", brand:"قانون مور",
+  nav_basics:"البداية من الصفر", nav_scale:"الحجم", nav_law:"القانون", nav_double:"التضاعف", nav_explore:"الرسم التفاعلي", nav_why:"الحدود", nav_next:"المستقبل", nav_gloss:"القاموس", nav_quiz:"اختبار", nav_team:"الفريق",
+  theme_to_dark:"الوضع الداكن", theme_to_light:"الوضع الفاتح",
+  hero_eyebrow:"رحلة مبسطة من الصفر",
+  hero_title:"الفكرة التي جعلت هاتفك أقوى من حواسيب الأمس",
+  hero_sub:"قانون مور باختصار: كل عامين تقريبًا يتضاعف عدد الترانزستورات في الشريحة. هذه رحلة بسيطة تشرحه من البداية، ولا تحتاج أي معرفة سابقة.",
+  counter_label:"ترانزستور في شريحة واحدة", counter_range:"من Intel 4004 عام 1971 إلى NVIDIA B200 عام 2024",
+  cta1:"ابدأ الرحلة", cta2:"اختبر نفسك",
+  hero_by:"إعداد وتصميم: {name} وفريق العمل",
+  dbl_title:"جرّب التضاعف بنفسك", dbl_hint:"كل ضغطة تضاعف عدد المربعات المضاءة، وكل مربع يمثل ترانزستورًا.",
+  dbl_btn:"ضاعف ×2", dbl_reset:"ابدأ من جديد", dbl_state:"الجيل {n}: {c} ترانزستور",
+  b_h:"قبل أن نبدأ: ما هو الترانزستور؟",
+  b_p1:"كل ما يفعله الحاسوب أو الهاتف، من عرض الصور إلى تشغيل الألعاب، يقوم على فكرة بسيطة جدًا: مفتاح كهربائي صغير يكون إما مغلقًا أو مفتوحًا. هذا المفتاح هو الترانزستور.",
+  sw_h:"التجربة الأولى: المفتاح", sw_hint:"اضغط على المفتاح وشاهد ما يحدث.",
+  sw_on:"مفتوح · الرقم 1", sw_off:"مغلق · الرقم 0", sw_aria:"مفتاح كهربائي",
+  sw_note:"الترانزستور يؤدي نفس الدور بلا أي جزء متحرك، ويستطيع أن يبدّل حالته مليارات المرات في الثانية.",
+  bin_h:"التجربة الثانية: من المفاتيح إلى الأرقام",
+  bin_p:"حالتا المفتاح تمثلان الرقمين 1 و0، وكل مفتاح اسمه بت (bit). ثمانية مفاتيح معًا تسمى بايت (byte) وتمثل 256 قيمة مختلفة. اضغط على المفاتيح لتغيّرها.",
+  bin_dec:"القيمة", bin_char:"الحرف", bin_btn_a:"اجعلها الحرف A", bin_reset:"صفّر المفاتيح",
+  bin_note:"الحروف الإنجليزية تُخزَّن بهذه الطريقة (ترميز ASCII). كل ما تقرؤه على الشاشة هو مفاتيح مفتوحة ومغلقة.",
+  c1_t:"ترانزستور", c1_d:"مفتاح إلكتروني صغير جدًا. يحمل بتًّا واحدًا من المعلومات أو يشارك في معالجتها.",
+  c2_t:"شريحة", c2_d:"قطعة صغيرة من السيليكون تحمل ملايين أو مليارات الترانزستورات متصلة معًا.",
+  c3_t:"معالج", c3_d:"الشريحة التي تنفذ التعليمات وتجري الحسابات، وهو بمثابة عقل الجهاز.",
+  b_p3:"وهنا تأتي الفكرة: كلما وضعنا ترانزستورات أكثر في المساحة نفسها، استطاع الجهاز أن يفعل أكثر. وقانون مور يخبرنا بمعدل هذه الزيادة.",
+  sc_h:"ما مدى صغر الترانزستور؟",
+  sc_p:"الوحدة هنا هي النانومتر، أي جزء من مليار من المتر. والمقياس لوغاريتمي، فكل خطوة كبيرة تمثل أضعافًا كثيرة من التي قبلها.",
+  sc_fact:"شعرة واحدة أعرض بنحو 16,000 مرة من أصغر أبعاد ترانزستور حديث.",
+  sc_note:"الأرقام تقريبية للتوضيح. وأسماء الأجيال مثل «3 نانومتر» أسماء تجارية وليست قياسًا مباشرًا لجزء بعينه.",
+  what_h:"ما هو قانون مور؟",
+  what_p1:"قانون مور ملاحظة وليس قانونًا فيزيائيًا. في عام 1965 كتب جوردون مور، وكان وقتها مدير البحث والتطوير في شركة Fairchild Semiconductor ثم أصبح من مؤسسي Intel، مقالًا في مجلة Electronics لاحظ فيه أن عدد المكونات في الدائرة المتكاملة يتضاعف كل عام تقريبًا.",
+  what_p2:"في عام 1975 عدّل مور توقعه ليصبح التضاعف كل عامين تقريبًا، وهذه هي الصيغة الأشهر اليوم. أما رقم الـ18 شهرًا المتداول فينسب إلى ديفيد هاوس من Intel، وكان يخص الأداء وليس عدد الترانزستورات وحده.",
+  fact1:"المقال الأصلي في مجلة Electronics", fact2:"تعديل التوقع إلى تضاعف كل عامين", fact3:"وفاة جوردون مور عن عمر 94 عامًا",
+  what_p3:"أهميته أنه لم يبقَ مجرد توقع، بل صار هدفًا تسير عليه صناعة أشباه الموصلات كلها، وهو ما جعل الحواسيب أسرع وأرخص وأصغر جيلًا بعد جيل.",
+  tl_h:"رحلة الترانزستور في التاريخ",
+  dd_h:"لماذا يدهشنا التضاعف؟",
+  dd_p:"تخيّل رقعة شطرنج من 64 مربعًا. نضع حبة أرز في المربع الأول، وفي كل مربع بعده نضع ضعف ما في المربع الذي قبله. حرّك المؤشر لترى ماذا يحدث.",
+  dd_square:"رقم المربع", dd_here:"حبات الأرز في هذا المربع", dd_total:"المجموع حتى هذا المربع",
+  dd_p2:"في البداية يبدو النمو بطيئًا، ثم ينفجر فجأة. وهذا ما حدث للترانزستورات: من 2,300 عام 1971 إلى نحو 208 مليار في 2024، أي نحو 90 مليون ضعف.",
+  ex_h:"الرسم التفاعلي", ex_p:"اختر مدة التضاعف ثم حرّك السنة. الخط البنفسجي هو توقع القانون، والنقاط الفيروزية شرائح حقيقية.",
+  ex_period:"مدة التضاعف", ex_year:"السنة",
+  ex_read:"في عام {y} يتوقع القانون حوالي {c} ترانزستور في الشريحة الواحدة.",
+  ex_doublings:"عدد مرات التضاعف منذ عام 1971: {n}",
+  ex_check:"للمقارنة: توقع المدة المختارة لعام 2024 هو {p}، بينما تحتوي شريحة NVIDIA B200 فعليًا على نحو {a}.",
+  ex_cap:"المحور الرأسي لوغاريتمي، أي أن كل خط أفقي يمثل 100 ضعف الخط الذي تحته. لذلك يظهر التضاعف المنتظم كخط مستقيم.",
+  ex_aria:"رسم بياني يقارن توقع قانون مور بعدد الترانزستورات الفعلي في شرائح حقيقية من 1971 إلى 2030",
+  lg_line:"توقع القانون", lg_dots:"شرائح حقيقية",
+  chips_h:"شرائح من التاريخ", chips_note:"الأعداد تقريبية وفق ما أعلنته الشركات المصنعة. اضغط على شريحة لعرضها على الرسم.",
+  why_h:"لماذا نجح القانون ولماذا يتباطأ؟", why_good:"ما ساعده على الاستمرار", why_bad:"ما يبطئه اليوم",
+  w1_t:"تصغير الترانزستور", w1_d:"كلما صغر الترانزستور صار أسرع وأرخص وأسهل في التجميع مع غيره. وواصلت الصناعة تصغيره بتحسين الطباعة الضوئية، وهي العملية التي تطبع الدوائر على السيليكون بالضوء.",
+  w2_t:"الاقتصاد والاتفاق الصناعي", w2_d:"كل جيل جديد جعل الترانزستور الواحد أرخص، فكان للشركات حافز مالي للحاق بالركب. واستخدمت خرائط الطريق الصناعية وتيرة العامين كجدول زمني مشترك.",
+  s1_t:"حدود الذرة", s1_d:"أبعاد الترانزستورات اليوم قريبة من بضع عشرات من الذرات. عند هذه الأبعاد تظهر ظواهر كمية مثل النفق الكمي، فتتسرب الإلكترونات عبر حواجز يفترض أن تمنعها.",
+  s2_t:"الحرارة والطاقة", s2_d:"حتى نحو عام 2005 كان تصغير الترانزستور يبقي كثافة الطاقة ثابتة تقريبًا، وهذه هي قاعدة دينارد، فتزيد السرعة دون حرارة كبيرة. بعد ذلك انتهى هذا الأثر، وتوقفت سرعات أغلب المعالجات عند 3 إلى 4 جيجاهرتز تقريبًا، فاتجهت الصناعة إلى المعالجات متعددة الأنوية.",
+  s3_t:"التكلفة", s3_d:"تتضاعف تكلفة بناء مصانع الشرائح تقريبًا كل أربع سنوات، وهو ما يسمى قانون روك. وتبلغ تكلفة أحدث المصانع مليارات الدولارات، وكثيرًا ما تتجاوز 20 مليارًا، ولا تقدر عليها إلا شركات قليلة.",
+  s4_t:"أسماء الأجيال تسويقية", s4_d:"الرقم في اسم مثل «شريحة 3 نانومتر» لم يعد يقيس طولًا فعليًا في الترانزستور، بل صار اسمًا تجاريًا للجيل.",
+  s5_t:"هل انتهى القانون؟", s5_d:"يرى بعض قادة الصناعة أنه انتهى لأن تكلفة الترانزستور لم تعد تنخفض بالسرعة القديمة، ويرى آخرون أنه مستمر بأشكال جديدة. الأقرب للواقع أن عدد الترانزستورات ما زال يزيد، لكن بوتيرة وتكلفة مختلفتين.",
+  nx_h:"ما بعد التصغير", nx_p:"حين يصعب تصغير الترانزستور أكثر، تبحث الصناعة عن طرق أخرى لزيادة الأداء.",
+  n1_t:"الشرائح الصغيرة (Chiplets)", n1_d:"يُقسَّم المعالج إلى أجزاء أصغر تُصنع منفصلة ثم تُجمع في حزمة واحدة، فتنخفض التكلفة ويرتفع عدد الشرائح السليمة.",
+  n2_t:"التراص ثلاثي الأبعاد", n2_d:"توضع طبقات من الدوائر فوق بعضها بدل الامتداد على مساحة أفقية، فتقصر المسافات ويزداد العدد في المساحة نفسها.",
+  n3_t:"ترانزستورات Gate-All-Around", n3_d:"تصميم جديد تحيط فيه البوابة بالقناة من جميع الجهات لتتحكم أفضل في التيار، وقد بدأت شركات كبرى باستخدامه في أحدث الأجيال.",
+  n4_t:"شرائح متخصصة", n4_d:"معالجات الرسوميات وشرائح الذكاء الاصطناعي مصممة لمهمة محددة، فتحقق أداءً أعلى لكل واط من المعالج العام.",
+  n5_t:"مواد جديدة وربط بالضوء", n5_d:"مواد ثنائية الأبعاد وأنابيب الكربون النانوية ونقل البيانات بالضوء، وما زال أغلبها في مرحلة البحث أو التطبيقات المحدودة.",
+  n6_t:"الحوسبة الكمية", n6_d:"لا تحل محل المعالج التقليدي، بل تستهدف مسائل محددة مثل محاكاة الجزيئات وبعض مسائل التشفير.",
+  gl_h:"قاموس المصطلحات", gl_p:"كلمة غريبة؟ ابحث عنها هنا.", gl_search:"ابحث عن مصطلح", gl_none:"لا توجد نتائج مطابقة.",
+  qz_h:"اختبر نفسك", qz_p:"سبعة أسئلة سريعة عما تعلمته.",
+  qz_prog:"السؤال {i} من {n}", qz_next:"السؤال التالي", qz_finish:"عرض النتيجة", qz_done:"انتهى الاختبار", qz_score:"نتيجتك: {s} من {n}",
+  qz_hi:"ممتاز، أنت متمكن من الموضوع.", qz_mid:"جيد، راجع الأقسام السابقة وأعد المحاولة.", qz_lo:"ابدأ من قسم «ما هو الترانزستور» ثم جرّب مرة أخرى.", qz_restart:"أعد الاختبار",
+  team_h:"فريق العمل", team_members:"فريق البحث", role_builder:"مصمم ومطوّر الموقع وعضو فريق البحث", role_member:"عضو فريق البحث",
+  sources_h:"المصادر", src_note:"أعداد الترانزستورات تقريبية وتعتمد على ما أعلنته الشركات المصنعة.",
+  foot:"مشروع بحثي عن قانون مور · {name}",
+  nav_history:"تطور الحواسيب وكفاءة الطاقة",
+  hist_eyebrow:"من الآلات الضخمة إلى الشرائح الذكية",
+  hist_h:"كيف تطورت الحواسيب؟",
+  hist_intro:"لم يتغير حجم الحاسوب وسرعته فقط. تطورت التقنية التي تنفذ الحسابات، وأصبحت العملية الحسابية الواحدة تحتاج إلى طاقة أقل بكثير. هذه نظرة عامة على المراحل والمحطات الرئيسية.",
+  hist_1:"الجيل الإلكتروني الأول: صمامات مفرغة، أجهزة ضخمة، حرارة واستهلاك كهربائي مرتفع.",
+  hist_2:"ظهور الترانزستورات: مكونات أصغر وأكثر اعتمادية، واستهلاك أقل من الصمامات المفرغة.",
+  hist_3:"الدوائر المتكاملة: تجميع مكونات كثيرة على شريحة سيليكون واحدة ورفع الأداء وتقليل الحجم.",
+  hist_4:"المعالجات الدقيقة: أصبح المعالج حاسوبًا كاملًا تقريبًا على شريحة، وانتشرت الحواسيب الشخصية.",
+  hist_5:"المعالجات متعددة الأنوية والهواتف ومسرّعات الذكاء الاصطناعي: أداء أكبر مع تحسينات في الكفاءة، لكن الطاقة الإجمالية قد ترتفع مع زيادة الاستخدام.",
+  hist_timeline_h:"خط زمني لأهم المحطات التاريخية",
+  hist_m1:"ظهرت الحواسيب الإلكترونية المبكرة مثل ENIAC. استخدمت آلاف الصمامات المفرغة وكانت تحتاج إلى طاقة كبيرة جدًا؛ يذكر مصدر تاريخي استهلاكًا يقارب 150 كيلوواط.",
+  hist_m2:"أثبتت أنظمة الترانزستور مثل TRADIC أن الحاسوب يمكن أن يكون أصغر وأقل استهلاكًا للطاقة وأكثر اعتمادية من الأنظمة المعتمدة على الصمامات.",
+  hist_m3:"بدأت الدوائر المتكاملة تجمع عدة ترانزستورات في قطعة سيليكون واحدة، ما فتح الطريق لتكثيف المكونات وتحسين الأداء لكل وحدة طاقة.",
+  hist_m4:"قدمت Intel 4004 أول معالج دقيق تجاري عام 1971، واحتوت على نحو 2,300 ترانزستور. صار المعالج قابلًا للتصنيع في شريحة واحدة.",
+  hist_m5:"تحسنت تقنيات CMOS والتصنيع، وانتشرت الحواسيب الشخصية والمعالجات الدقيقة ذات الأداء الأعلى وكفاءة الطاقة الأفضل.",
+  hist_m6:"مع توقف زيادة تردد المعالجات بشكل كبير بسبب الحرارة، زاد الاعتماد على الأنوية المتعددة والتخصص في تصميم الشرائح.",
+  hist_m7:"تستخدم الحواسيب الحديثة CPU وGPU ومسرّعات متخصصة. أصبحت كفاءة الحساب أعلى بكثير، مع تحديات جديدة في استهلاك مراكز البيانات والطاقة الكلية.",
+  hist_energy_h:"كيف تغيرت الطاقة اللازمة للحساب؟",
+  hist_energy_intro:"المقارنة التاريخية صعبة لأن المصادر القديمة تقيس عمليات مختلفة (تعليمات أو عمليات حسابية أو تبديل حالة)، وبعضها يقيس الجهاز كاملًا وبعضها يقيس الشريحة. لذلك يعرض الجدول أمثلة منشورة واتجاهًا عامًا، وليس اختبارًا موحدًا لكل الأجيال.",
+  hist_th1:"المرحلة",
+  hist_th2:"مثال / مقياس منشور",
+  hist_th3:"الطاقة",
+  hist_th4:"ما الذي نفهمه؟",
+  hist_e1:"ENIAC (1946)",
+  hist_e1v:"طاقة ضخمة لكل مهمة مقارنة بالحواسيب الحديثة",
+  hist_e2:"حاسوب ترانزستوري مبكر",
+  hist_e2p:"نحو 1 kW في مثال TX-0",
+  hist_e2v:"الترانزستور خفّض استهلاك المكون بشكل كبير، وأتاح حاسوبًا أصغر",
+  hist_e3:"معالجات دقيقة ودوائر متكاملة",
+  hist_e3p:"عشرات الواط إلى أكثر بحسب النظام",
+  hist_e3v:"مزيد من الحسابات في حجم أصغر وبطاقة أقل لكل وظيفة",
+  hist_e4:"CPU حديث؛ مثال منشور Westmere",
+  hist_e4p:"نحو 1.7 نانو جول لكل عملية FLOP (تقدير من TDP والأداء الأقصى)",
+  hist_e4v:"تحسن كبير في كفاءة الحساب، مع اختلاف الأداء حسب نوع العملية",
+  hist_e5:"مسرّعات GPU وحواسيب فائقة الكفاءة",
+  hist_e5p:"من مئات البيكو جول إلى عشرات البيكو جول لكل FLOP في أمثلة منشورة",
+  hist_e5v:"يمكن تنفيذ عمليات أكثر بكثير لكل جول، لكن ذلك لا يعني أن استهلاك الجهاز كله منخفض",
+  hist_caveat:"ملاحظة مهمة: «العملية» ليست وحدة واحدة في كل المصادر؛ فلا يجوز مقارنة رقم ENIAC مباشرةً برقم FLOP في معالج حديث وكأنهما قياس متطابق. الأرقام المذكورة أمثلة توضيحية من مصادر مختلفة وليست سلسلة قياس موحدة.",
+  hist_takeaway_h:"الخلاصة",
+  hist_takeaway:"مع الانتقال من الصمامات إلى الترانزستورات ثم الدوائر المتكاملة والمعالجات الدقيقة، زادت السرعة والقدرة الحسابية وانخفضت الطاقة المطلوبة لكل وظيفة بشكل عام. لكن زيادة عدد الأجهزة وحجم الاستخدام ومراكز البيانات قد ترفع إجمالي استهلاك الكهرباء."
+},
+en: {
+  title:"Moore's Law | Research project", brand:"Moore's Law",
+  nav_basics:"Start from zero", nav_scale:"Size", nav_law:"The law", nav_double:"Doubling", nav_explore:"Chart", nav_why:"Limits", nav_next:"What's next", nav_gloss:"Glossary", nav_quiz:"Quiz", nav_team:"Team",
+  theme_to_dark:"Dark mode", theme_to_light:"Light mode",
+  hero_eyebrow:"A simple journey from zero",
+  hero_title:"The idea that made your phone stronger than yesterday's computers",
+  hero_sub:"Moore's Law in one line: about every two years, the number of transistors on a chip doubles. This is a simple journey that explains it from the start. No background needed.",
+  counter_label:"transistors on a single chip", counter_range:"From the Intel 4004 in 1971 to the NVIDIA B200 in 2024",
+  cta1:"Start the journey", cta2:"Test yourself",
+  hero_by:"Prepared and designed by {name} and team",
+  dbl_title:"Try doubling it yourself", dbl_hint:"Each press doubles the lit squares. Every square stands for one transistor.",
+  dbl_btn:"Double ×2", dbl_reset:"Start over", dbl_state:"Generation {n}: {c} transistors",
+  b_h:"Before we begin: what is a transistor?",
+  b_p1:"Everything a computer or phone does, from showing photos to running games, rests on one very simple idea: a tiny electrical switch that is either off or on. That switch is the transistor.",
+  sw_h:"Experiment one: the switch", sw_hint:"Tap the switch and watch what happens.",
+  sw_on:"ON · the number 1", sw_off:"OFF · the number 0", sw_aria:"Electrical switch",
+  sw_note:"A transistor does the same job with no moving parts, and it can flip its state billions of times every second.",
+  bin_h:"Experiment two: from switches to numbers",
+  bin_p:"The two states of a switch stand for the numbers 1 and 0, and each switch is called a bit. Eight switches together make a byte, which can represent 256 different values. Tap the switches to change them.",
+  bin_dec:"Value", bin_char:"Letter", bin_btn_a:"Make it the letter A", bin_reset:"Reset switches",
+  bin_note:"English letters are stored this way (ASCII encoding). Everything you read on a screen is switches turned on and off.",
+  c1_t:"Transistor", c1_d:"A very small electronic switch. It holds one bit of information or helps process it.",
+  c2_t:"Chip", c2_d:"A small piece of silicon carrying millions or billions of transistors wired together.",
+  c3_t:"Processor", c3_d:"The chip that carries out instructions and does the calculations. It is the brain of the device.",
+  b_p3:"Here is the idea: the more transistors we fit into the same space, the more a device can do. Moore's Law tells us how fast that number grows.",
+  sc_h:"How small is a transistor?",
+  sc_p:"The unit here is the nanometre, one billionth of a metre. The scale is logarithmic, so each long step stands for many times the one before it.",
+  sc_fact:"One human hair is about 16,000 times wider than the smallest features of a modern transistor.",
+  sc_note:"The numbers are approximate, for illustration. Generation names such as \"3 nm\" are commercial names, not a direct measurement of one part.",
+  what_h:"What is Moore's Law?",
+  what_p1:"Moore's Law is an observation, not a law of physics. In 1965, Gordon Moore, then director of R&D at Fairchild Semiconductor and later a co-founder of Intel, wrote an article in Electronics magazine noting that the number of components on an integrated circuit was doubling roughly every year.",
+  what_p2:"In 1975 Moore revised the pace to a doubling about every two years, which is the version most people quote today. The often-heard 18 months comes from Intel's David House and referred to performance, not transistor count alone.",
+  fact1:"Original article in Electronics magazine", fact2:"Pace revised to a doubling every two years", fact3:"Gordon Moore died at the age of 94",
+  what_p3:"It mattered because it became more than a forecast. The whole semiconductor industry used it as a target, which made computers faster, cheaper and smaller generation after generation.",
+  tl_h:"The transistor through history",
+  dd_h:"Why does doubling surprise us?",
+  dd_p:"Imagine a chessboard with 64 squares. We put one grain of rice on the first square, and on every square after it we put twice as many as on the one before. Move the slider and see what happens.",
+  dd_square:"Square number", dd_here:"Grains on this square", dd_total:"Total up to this square",
+  dd_p2:"At first the growth looks slow, then it suddenly explodes. That is what happened to transistors: from 2,300 in 1971 to about 208 billion in 2024, which is roughly 90 million times more.",
+  ex_h:"Interactive chart", ex_p:"Pick a doubling period, then move the year. The purple line is what the law predicts; the turquoise dots are real chips.",
+  ex_period:"Doubling period", ex_year:"Year",
+  ex_read:"In {y}, the law predicts about {c} transistors on one chip.",
+  ex_doublings:"Doublings since 1971: {n}",
+  ex_check:"For comparison: the selected period predicts {p} for 2024, while the NVIDIA B200 actually has about {a}.",
+  ex_cap:"The vertical axis is logarithmic: each gridline is 100 times the one below it. That is why steady doubling shows up as a straight line.",
+  ex_aria:"Chart comparing Moore's Law predictions with real chip transistor counts from 1971 to 2030",
+  lg_line:"Law prediction", lg_dots:"Real chips",
+  chips_h:"Chips through history", chips_note:"Counts are approximate and based on manufacturer announcements. Tap a chip to show it on the chart.",
+  why_h:"Why did it hold, and why is it slowing?", why_good:"What kept it going", why_bad:"What slows it today",
+  w1_t:"Shrinking transistors", w1_d:"Smaller transistors are faster, cheaper and easier to pack together. Better photolithography, the process that prints circuits onto silicon with light, kept the shrinking going.",
+  w2_t:"Economics and industry agreement", w2_d:"Each generation made every transistor cheaper, so companies had a financial reason to keep up. Industry roadmaps used the two-year pace as a shared schedule.",
+  s1_t:"Atomic limits", s1_d:"Today's transistor features are only tens of atoms across. At that scale quantum effects such as tunneling appear, and electrons leak through barriers that should stop them.",
+  s2_t:"Heat and power", s2_d:"Until around 2005, shrinking a transistor kept power density roughly constant. This is called Dennard scaling, and it meant chips got faster without getting much hotter. That effect ended, clock speeds of most chips settled around 3 to 4 GHz, and the industry moved to multicore processors.",
+  s3_t:"Cost", s3_d:"The cost of building a chip factory roughly doubles every four years, a pattern called Rock's law. The most advanced factories cost billions of dollars, often more than 20 billion, so very few companies can afford them.",
+  s4_t:"Generation names are marketing", s4_d:"The number in a name like \"3 nm chip\" no longer measures a real length inside the transistor. It is a commercial name for the generation.",
+  s5_t:"Is the law dead?", s5_d:"Some industry leaders say it is over because the cost per transistor no longer falls as fast as it used to. Others say it continues in new forms. The fairest summary is that transistor counts still grow, but at a different pace and cost.",
+  nx_h:"Beyond shrinking", nx_p:"As transistors get harder to shrink, the industry looks for other ways to raise performance.",
+  n1_t:"Chiplets", n1_d:"A processor is split into smaller parts made separately and joined in one package, which lowers cost and raises the share of working chips.",
+  n2_t:"3D stacking", n2_d:"Layers of circuits are placed on top of each other instead of spreading over a flat area, which shortens distances and fits more into the same footprint.",
+  n3_t:"Gate-all-around transistors", n3_d:"A new design where the gate wraps around the channel on all sides for better control of current. Major manufacturers have started using it in the latest generations.",
+  n4_t:"Specialized chips", n4_d:"Graphics processors and AI chips are built for one kind of job, so they deliver more performance per watt than a general-purpose processor.",
+  n5_t:"New materials and light", n5_d:"Two-dimensional materials, carbon nanotubes and moving data with light. Most of these are still in research or limited use.",
+  n6_t:"Quantum computing", n6_d:"It does not replace the regular processor. It targets specific problems such as simulating molecules and certain cryptography tasks.",
+  gl_h:"Glossary", gl_p:"Meet a strange word? Look it up here.", gl_search:"Search for a term", gl_none:"No matching terms.",
+  qz_h:"Test yourself", qz_p:"Seven quick questions on what you learned.",
+  qz_prog:"Question {i} of {n}", qz_next:"Next question", qz_finish:"See result", qz_done:"Quiz finished", qz_score:"Your score: {s} out of {n}",
+  qz_hi:"Excellent, you know the topic well.", qz_mid:"Good. Review the earlier sections and try again.", qz_lo:"Start from the \"What is a transistor?\" section, then try again.", qz_restart:"Retake the quiz",
+  team_h:"Our team", team_members:"Research team", role_builder:"Website designer and developer, research team member", role_member:"Research team member",
+  sources_h:"Sources", src_note:"Transistor counts are approximate and based on what the manufacturers announced.",
+  foot:"Moore's Law research project · {name}",
+  nav_history:"Computer generations & energy",
+  hist_eyebrow:"From huge machines to intelligent chips",
+  hist_h:"How have computers evolved?",
+  hist_intro:"Computers changed in size and speed, but also in the technology used to perform calculations. Over time, a single computing task generally required much less energy. This section summarizes major stages and milestones.",
+  hist_1:"Early electronic generation: vacuum tubes, huge machines, high heat and electricity use.",
+  hist_2:"Transistors arrived: smaller, more reliable components that used less power than vacuum tubes.",
+  hist_3:"Integrated circuits: many components placed on one silicon chip, increasing performance and reducing size.",
+  hist_4:"Microprocessors: much of a computer’s processing unit fit on one chip, enabling personal computers to spread.",
+  hist_5:"Multicore processors, phones and AI accelerators: more performance with better efficiency, although total energy use can rise as computing expands.",
+  hist_timeline_h:"Timeline of major historical milestones",
+  hist_m1:"Early electronic computers such as ENIAC appeared. They used thousands of vacuum tubes and required enormous power; one historical source reports about 150 kW.",
+  hist_m2:"Transistor-based systems such as TRADIC showed that computers could be smaller, more reliable and lower-power than vacuum-tube systems.",
+  hist_m3:"Integrated circuits began placing multiple transistors on one piece of silicon, enabling higher component density and better performance per unit of energy.",
+  hist_m4:"Intel introduced the 4004 commercial microprocessor in 1971, with about 2,300 transistors. Processing could now fit on a single chip.",
+  hist_m5:"CMOS and manufacturing improved, while personal computers and more efficient microprocessors became widespread.",
+  hist_m6:"As clock speeds stopped rising rapidly due to heat, designers increasingly used multiple cores and specialized chip architectures.",
+  hist_m7:"Modern computers use CPUs, GPUs and specialized accelerators. Computing efficiency is much higher, but data centers and total electricity demand create new challenges.",
+  hist_energy_h:"How much energy does a computation need?",
+  hist_energy_intro:"Historical comparisons are difficult because sources count different kinds of operations (instructions, arithmetic operations or switching events). Some measure a whole computer, while others measure a chip. The table gives published examples and the broad trend, not a standardized test across every generation.",
+  hist_th1:"Stage",
+  hist_th2:"Published example / metric",
+  hist_th3:"Energy / power",
+  hist_th4:"What it shows",
+  hist_e1:"ENIAC (1946)",
+  hist_e1v:"Enormous energy per task compared with modern computers",
+  hist_e2:"Early transistor computer",
+  hist_e2p:"About 1 kW for the TX-0 example",
+  hist_e2v:"Transistors greatly reduced component power and enabled smaller computers",
+  hist_e3:"Integrated circuits and microprocessors",
+  hist_e3p:"Tens of watts to more, depending on the system",
+  hist_e3v:"More computation in a smaller system, with less energy per function",
+  hist_e4:"Modern CPU; published Westmere example",
+  hist_e4p:"About 1.7 nanojoules per FLOP (estimated from TDP and peak performance)",
+  hist_e4v:"Much better computing efficiency, varying with the operation performed",
+  hist_e5:"GPU accelerators and efficient supercomputers",
+  hist_e5p:"Published examples range from hundreds to tens of picojoules per FLOP",
+  hist_e5v:"Many more operations can be performed per joule, though the whole system may still use substantial power",
+  hist_caveat:"Important: “operation” is not the same unit in every source. ENIAC’s number cannot be directly compared with a modern processor’s FLOP as if they were measured identically. These are illustrative examples from different sources, not one standardized measurement series.",
+  hist_takeaway_h:"Takeaway",
+  hist_takeaway:"From vacuum tubes to transistors, integrated circuits and microprocessors, computing speed and capacity rose while energy per function generally fell. But more devices, more usage and larger data centers can increase total electricity consumption."
+}
+};
+
+/* ---------- data ---------- */
+const CHIPS = [
+  {y:1971,n:2300,name:"Intel 4004"},
+  {y:1978,n:29000,name:"Intel 8086"},
+  {y:1985,n:275000,name:"Intel 386"},
+  {y:1993,n:3100000,name:"Intel Pentium"},
+  {y:2000,n:42000000,name:"Pentium 4"},
+  {y:2006,n:291000000,name:"Core 2 Duo"},
+  {y:2013,n:1000000000,name:"Apple A7"},
+  {y:2020,n:16000000000,name:"Apple M1"},
+  {y:2022,n:114000000000,name:"Apple M1 Ultra"},
+  {y:2024,n:208000000000,name:"NVIDIA B200"}
+];
+const PERIODS = [
+  {v:1,ar:"سنة",en:"1 year"},
+  {v:1.5,ar:"18 شهرًا",en:"18 months"},
+  {v:2,ar:"سنتان",en:"2 years"},
+  {v:3,ar:"3 سنوات",en:"3 years"}
+];
+const SCALE = [
+  {ar:"شعرة الإنسان (العرض)",en:"Human hair (width)",nm:80000},
+  {ar:"أصغر تفاصيل Intel 4004 عام 1971",en:"Smallest features of the 1971 Intel 4004",nm:10000},
+  {ar:"خلية دم حمراء",en:"Red blood cell",nm:7000},
+  {ar:"بكتيريا (الطول)",en:"Bacterium (length)",nm:2000},
+  {ar:"فيروس الإنفلونزا",en:"Flu virus",nm:100},
+  {ar:"أصغر أبعاد ترانزستور حديث (تقريبًا)",en:"Smallest features of a modern transistor (approx.)",nm:5},
+  {ar:"عرض حلزون DNA",en:"Width of a DNA helix",nm:2},
+  {ar:"ذرة سيليكون",en:"A silicon atom",nm:0.2}
+];
+const TL = [
+  {y:"1947",ar:"اختراع الترانزستور في مختبرات بل (Bell Labs).",en:"The transistor is invented at Bell Labs."},
+  {y:"1958",ar:"أول دائرة متكاملة: عدة مكونات على قطعة واحدة (جاك كيلبي، Texas Instruments).",en:"The first integrated circuit: several components on one piece (Jack Kilby, Texas Instruments)."},
+  {y:"1965",ar:"جوردون مور ينشر ملاحظته في مجلة Electronics.",en:"Gordon Moore publishes his observation in Electronics."},
+  {y:"1968",ar:"تأسيس Intel على يد روبرت نويس وجوردون مور.",en:"Intel is founded by Robert Noyce and Gordon Moore."},
+  {y:"1971",ar:"Intel 4004: أول معالج دقيق تجاري، بنحو 2,300 ترانزستور.",en:"Intel 4004: the first commercial microprocessor, with about 2,300 transistors."},
+  {y:"1975",ar:"مور يعدّل توقعه إلى تضاعف كل عامين تقريبًا.",en:"Moore revises his forecast to a doubling about every two years."},
+  {y:"2005",ar:"تقريبًا: تنتهي قاعدة دينارد، فتتوقف سرعات المعالجات عن الارتفاع ويبدأ عصر الأنوية المتعددة.",en:"Around now Dennard scaling ends, clock speeds stop rising and the multicore era begins."},
+  {y:"2012",ar:"Intel تطرح شرائح بترانزستورات FinFET ثلاثية الأبعاد.",en:"Intel ships chips with 3D FinFET transistors."},
+  {y:"2023",ar:"وفاة جوردون مور عن عمر 94 عامًا.",en:"Gordon Moore dies at the age of 94."},
+  {y:"2024",ar:"شريحة NVIDIA B200 بنحو 208 مليار ترانزستور.",en:"The NVIDIA B200 chip has about 208 billion transistors."}
+];
+const GLOSS = [
+  {t:{ar:"ترانزستور",en:"Transistor"},d:{ar:"مفتاح إلكتروني صغير يتحكم في مرور التيار، وهو اللبنة الأساسية لكل الشرائح.",en:"A tiny electronic switch that controls current. It is the basic building block of every chip."}},
+  {t:{ar:"شريحة (دائرة متكاملة)",en:"Chip (integrated circuit)"},d:{ar:"قطعة سيليكون تحمل دائرة كاملة من ترانزستورات ومكونات أخرى متصلة معًا.",en:"A piece of silicon carrying a whole circuit of transistors and other parts wired together."}},
+  {t:{ar:"معالج (CPU)",en:"Processor (CPU)"},d:{ar:"الشريحة التي تنفذ تعليمات البرامج وتجري الحسابات.",en:"The chip that runs program instructions and does the calculations."}},
+  {t:{ar:"سيليكون",en:"Silicon"},d:{ar:"مادة تصنع منها الشرائح، ومصدرها الشائع الرمل.",en:"The material chips are made from. Sand is a common source."}},
+  {t:{ar:"شبه موصل",en:"Semiconductor"},d:{ar:"مادة توصل الكهرباء في ظروف معينة ولا توصلها في أخرى، فيمكن التحكم بها كمفتاح.",en:"A material that conducts electricity in some conditions and not in others, so it can act as a switch."}},
+  {t:{ar:"نانومتر",en:"Nanometre"},d:{ar:"جزء من مليار من المتر.",en:"One billionth of a metre."}},
+  {t:{ar:"بت وبايت",en:"Bit and byte"},d:{ar:"البت قيمة واحدة إما 0 أو 1، والبايت ثمانية بتات.",en:"A bit is one value, either 0 or 1. A byte is eight bits."}},
+  {t:{ar:"الطباعة الضوئية",en:"Photolithography"},d:{ar:"طريقة تُطبع بها الدوائر على السيليكون باستخدام الضوء.",en:"A method that prints circuits onto silicon using light."}},
+  {t:{ar:"مصنع الشرائح (Fab)",en:"Chip factory (fab)"},d:{ar:"منشأة متخصصة لإنتاج الشرائح، وتكلفتها مليارات الدولارات.",en:"A specialized facility that makes chips. It costs billions of dollars."}},
+  {t:{ar:"قاعدة دينارد",en:"Dennard scaling"},d:{ar:"ملاحظة أن تصغير الترانزستور يبقي استهلاك الطاقة لكل مساحة ثابتًا تقريبًا. انتهى مفعولها نحو 2005.",en:"The observation that shrinking a transistor kept power use per area roughly constant. It stopped holding around 2005."}},
+  {t:{ar:"النمو الأسي",en:"Exponential growth"},d:{ar:"نمو يتضاعف على فترات متساوية، فيبدأ بطيئًا ثم ينطلق سريعًا.",en:"Growth that doubles over equal periods, so it starts slow and then takes off."}}
+];
+const QUIZ = [
+  {q:{ar:"ما وظيفة الترانزستور؟",en:"What does a transistor do?"},
+   o:[{ar:"تخزين الصور فقط",en:"Only stores photos"},{ar:"العمل كمفتاح إلكتروني صغير",en:"Works as a tiny electronic switch"},{ar:"إنتاج الكهرباء",en:"Produces electricity"},{ar:"تبريد الجهاز",en:"Cools the device"}],
+   a:1,e:{ar:"الترانزستور مفتاح إلكتروني يفتح ويغلق مرور التيار، وبه تُمثَّل القيمتان 1 و0.",en:"A transistor is an electronic switch that opens and closes the flow of current, which stands for the values 1 and 0."}},
+  {q:{ar:"كم قيمة مختلفة يمكن لثمانية بتات (بايت واحد) أن تمثلها؟",en:"How many different values can eight bits (one byte) represent?"},
+   o:[{ar:"8",en:"8"},{ar:"64",en:"64"},{ar:"256",en:"256"},{ar:"1,000",en:"1,000"}],
+   a:2,e:{ar:"كل بت له حالتان، فثمانية بتات تعطي 2 مضروبة في نفسها 8 مرات، أي 256.",en:"Each bit has two states, so eight bits give 2 multiplied by itself 8 times, which is 256."}},
+  {q:{ar:"من كتب الملاحظة الأصلية التي عُرفت لاحقًا بقانون مور؟",en:"Who wrote the original observation later called Moore's Law?"},
+   o:[{ar:"روبرت نويس",en:"Robert Noyce"},{ar:"جوردون مور",en:"Gordon Moore"},{ar:"آلان تورينج",en:"Alan Turing"},{ar:"بيل جيتس",en:"Bill Gates"}],
+   a:1,e:{ar:"نشر جوردون مور ملاحظته في مجلة Electronics عام 1965.",en:"Gordon Moore published his observation in Electronics magazine in 1965."}},
+  {q:{ar:"ما مدة التضاعف في تعديل مور عام 1975؟",en:"What doubling period did Moore settle on in 1975?"},
+   o:[{ar:"6 أشهر",en:"6 months"},{ar:"سنة",en:"1 year"},{ar:"عامان تقريبًا",en:"About 2 years"},{ar:"5 أعوام",en:"5 years"}],
+   a:2,e:{ar:"عدّل مور توقعه عام 1975 إلى تضاعف كل عامين تقريبًا.",en:"In 1975 Moore revised his forecast to a doubling about every two years."}},
+  {q:{ar:"ما طبيعة قانون مور؟",en:"What kind of statement is Moore's Law?"},
+   o:[{ar:"قانون فيزيائي ثابت",en:"A fixed law of physics"},{ar:"ملاحظة عن اتجاه صناعي",en:"An observation about an industry trend"},{ar:"نظام قانوني تفرضه الحكومات",en:"A government regulation"},{ar:"نظرية رياضية مُثبتة",en:"A proven mathematical theorem"}],
+   a:1,e:{ar:"هو ملاحظة وتوقع عن اتجاه الصناعة. استمر لأن الصناعة عملت على تحقيقه، وليس لأنه قانون طبيعي.",en:"It is an observation and forecast about the industry. It held because the industry worked to meet it, not because it is a law of nature."}},
+  {q:{ar:"أي شريحة تُعرف بأنها أول معالج دقيق تجاري عام 1971؟",en:"Which chip is known as the first commercial microprocessor, from 1971?"},
+   o:[{ar:"Intel 4004",en:"Intel 4004"},{ar:"Pentium",en:"Pentium"},{ar:"Apple M1",en:"Apple M1"},{ar:"Intel 386",en:"Intel 386"}],
+   a:0,e:{ar:"احتوى Intel 4004 على نحو 2,300 ترانزستور.",en:"The Intel 4004 held about 2,300 transistors."}},
+  {q:{ar:"ما السبب الرئيسي لتوقف نمو سرعات المعالجات عند بضعة جيجاهرتز بعد 2005 تقريبًا؟",en:"What mainly stopped processor clock speeds from growing past a few GHz after about 2005?"},
+   o:[{ar:"قلة الطلب من المستخدمين",en:"Low demand from users"},{ar:"قانون يمنع زيادة السرعة",en:"A law banning faster chips"},{ar:"نقص السيليكون",en:"A shortage of silicon"},{ar:"انتهاء قاعدة دينارد وارتفاع الحرارة",en:"The end of Dennard scaling and rising heat"}],
+   a:3,e:{ar:"لم يعد تصغير الترانزستور يحافظ على كثافة الطاقة، فارتفعت الحرارة، ولذلك اتجهت الصناعة إلى الأنوية المتعددة.",en:"Shrinking transistors no longer kept power density flat, so heat rose, and the industry moved to multiple cores."}}
+];
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const tpl = (s, o) => s.replace(/\{(\w+)\}/g, (m, k) => (k in o ? o[k] : m));
+const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+let lang = "ar";
+try { const s = localStorage.getItem("lang"); if (s === "ar" || s === "en") lang = s; } catch (e) {}
+try { const th = localStorage.getItem("theme"); if (th === "dark" || th === "light") document.documentElement.setAttribute("data-theme", th); } catch (e) {}
+const t = k => T[lang][k];
+
+function fmt(n){
+  if (n >= 1e15){ const p = n.toExponential(1).split("e"); return p[0] + "×10^" + p[1].replace("+",""); }
+  const units = lang === "ar"
+    ? [[1e12,"تريليون"],[1e9,"مليار"],[1e6,"مليون"],[1e3,"ألف"]]
+    : [[1e12,"trillion"],[1e9,"billion"],[1e6,"million"],[1e3,"thousand"]];
+  for (const [v,w] of units){
+    if (n >= v * 0.995){
+      let x = n / v; x = x < 10 ? Math.round(x*10)/10 : Math.round(x);
+      return x + " " + w;
+    }
+  }
+  return String(Math.round(n));
+}
+const commas = s => String(s).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+
+/* ---------- scroll progress ---------- */
+function initProgress(){
+  const bar = $("#prog");
+  function upd(){
+    const h = document.documentElement.scrollHeight - window.innerHeight;
+    bar.style.width = (h > 0 ? Math.min(100, window.scrollY / h * 100) : 0) + "%";
+  }
+  window.addEventListener("scroll", upd, { passive: true });
+  window.addEventListener("resize", upd);
+  upd();
+}
+
+/* ---------- reveal on scroll ---------- */
+function initReveal(){
+  const els = document.querySelectorAll(".rv");
+  if (!("IntersectionObserver" in window) || reduced){ els.forEach(e => e.classList.add("in")); return; }
+  const io = new IntersectionObserver(es => {
+    es.forEach(en => { if (en.isIntersecting){ en.target.classList.add("in"); io.unobserve(en.target); } });
+  }, { threshold: 0.1 });
+  els.forEach(e => {
+    const r = e.getBoundingClientRect();
+    if (r.top < window.innerHeight * 0.95){ e.classList.add("in"); return; }
+    e.classList.add("pre"); io.observe(e);
+  });
+}
+
+/* ---------- hero network canvas ---------- */
+function initNet(){
+  const cv = $("#net"), hero = $("#hero"), ctx = cv.getContext("2d");
+  if (!ctx) return;
+  let w = 0, h = 0, pts = [], raf = 0, running = false, mx = -999, my = -999;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  function size(){
+    const r = hero.getBoundingClientRect();
+    w = r.width; h = r.height;
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const n = Math.round(Math.min(72, Math.max(28, w * h / 15000)));
+    pts = [];
+    for (let i = 0; i < n; i++) pts.push({ x: Math.random()*w, y: Math.random()*h, vx: (Math.random()-.5)*.4, vy: (Math.random()-.5)*.4, r: Math.random()*1.6+.9, c: Math.random() < .3 });
+  }
+  function draw(move){
+    ctx.clearRect(0, 0, w, h);
+    for (const p of pts){
+      if (move){
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < 0 || p.x > w) p.vx *= -1;
+        if (p.y < 0 || p.y > h) p.vy *= -1;
+        const dx = mx - p.x, dy = my - p.y, d = Math.hypot(dx, dy);
+        if (d < 150 && d > 1){ p.x += dx / d * .5; p.y += dy / d * .5; }
+      }
+    }
+    for (let i = 0; i < pts.length; i++){
+      for (let j = i + 1; j < pts.length; j++){
+        const d = Math.hypot(pts[i].x - pts[j].x, pts[i].y - pts[j].y);
+        if (d < 120){
+          ctx.strokeStyle = "rgba(167,139,250," + ((1 - d/120) * .4).toFixed(3) + ")";
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(pts[i].x, pts[i].y); ctx.lineTo(pts[j].x, pts[j].y); ctx.stroke();
+        }
+      }
+      const dm = Math.hypot(pts[i].x - mx, pts[i].y - my);
+      if (dm < 150){
+        ctx.strokeStyle = "rgba(45,212,191," + ((1 - dm/150) * .6).toFixed(3) + ")";
+        ctx.beginPath(); ctx.moveTo(pts[i].x, pts[i].y); ctx.lineTo(mx, my); ctx.stroke();
+      }
+    }
+    for (const p of pts){
+      ctx.fillStyle = p.c ? "rgba(45,212,191,.9)" : "rgba(196,181,253,.85)";
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.2832); ctx.fill();
+    }
+  }
+  function loop(){ draw(true); raf = requestAnimationFrame(loop); }
+  function start(){ if (!running && !reduced){ running = true; loop(); } }
+  function stop(){ running = false; cancelAnimationFrame(raf); }
+  size(); draw(false);
+  hero.addEventListener("pointermove", e => { const r = hero.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; });
+  hero.addEventListener("pointerleave", () => { mx = -999; my = -999; });
+  let rt = 0;
+  window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { size(); draw(false); }, 200); });
+  if ("IntersectionObserver" in window){
+    new IntersectionObserver(es => { es[0].isIntersecting ? start() : stop(); }).observe(hero);
+  } else start();
+}
+
+/* ---------- hero counter ---------- */
+function runCounter(){
+  const el = $("#counter"), a = 2300, b = 208e9;
+  const full = n => Math.round(n).toLocaleString("en-US");
+  el.textContent = full(b);
+  if (reduced) return;
+  const t0 = performance.now(), D = 2800;
+  function step(now){
+    const k = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - k, 3);
+    el.textContent = full(a * Math.pow(b / a, e));
+    if (k < 1) requestAnimationFrame(step); else el.textContent = full(b);
+  }
+  requestAnimationFrame(step);
+}
+
+/* ---------- hero doubling toy ---------- */
+const dbl = { n: 4 };
+function buildGrid(){ let h = ""; for (let i = 0; i < 256; i++) h += "<i></i>"; $("#grid256").innerHTML = h; }
+function renderDbl(){
+  const cells = $("#grid256").children, c = Math.pow(2, dbl.n);
+  for (let i = 0; i < 256; i++) cells[i].className = i < c ? "on" : "";
+  $("#dblState").textContent = tpl(t("dbl_state"), { n: dbl.n, c: c });
+  $("#dblBtn").textContent = t(dbl.n >= 8 ? "dbl_reset" : "dbl_btn");
+}
+$("#dblBtn").addEventListener("click", () => { dbl.n = dbl.n >= 8 ? 0 : dbl.n + 1; renderDbl(); });
+
+/* ---------- switch experiment ---------- */
+const sw = { on: false };
+function renderSwitch(){
+  $("#sw").setAttribute("aria-checked", String(sw.on));
+  $("#sw").setAttribute("aria-label", t("sw_aria"));
+  $("#wire").className = "wire" + (sw.on ? " on" : "");
+  $("#bulb").className = "bulb" + (sw.on ? " on" : "");
+  $("#swState").textContent = t(sw.on ? "sw_on" : "sw_off");
+}
+$("#sw").addEventListener("click", () => { sw.on = !sw.on; renderSwitch(); });
+
+/* ---------- binary experiment ---------- */
+const bits = [0,0,0,0,0,0,0,0];
+const VALS = [128,64,32,16,8,4,2,1];
+function renderBits(){
+  $("#bits").innerHTML = VALS.map((v, i) =>
+    '<div class="bitcol"><span class="bitval">' + v + '</span><button type="button" class="bit" data-i="' + i + '" aria-pressed="' + (bits[i] === 1) + '">' + bits[i] + '</button></div>'
+  ).join("");
+  let sum = 0; bits.forEach((b, i) => { sum += b * VALS[i]; });
+  $("#binDec").textContent = sum;
+  $("#binChar").textContent = (sum >= 33 && sum <= 126) ? String.fromCharCode(sum) : "—";
+  $("#binA").textContent = t("bin_btn_a");
+  $("#binReset").textContent = t("bin_reset");
+}
+function setBits(n){ VALS.forEach((v, i) => { bits[i] = (n & v) ? 1 : 0; }); renderBits(); }
+$("#bits").addEventListener("click", e => {
+  const b = e.target.closest(".bit"); if (!b) return;
+  const i = +b.dataset.i; bits[i] = bits[i] ? 0 : 1; renderBits();
+});
+$("#binA").addEventListener("click", () => setBits(65));
+$("#binReset").addEventListener("click", () => setBits(0));
+
+/* ---------- size scale ---------- */
+function renderScale(){
+  const lo = Math.log10(0.1), hi = Math.log10(100000);
+  $("#scaleRows").innerHTML = SCALE.map(s => {
+    const pct = Math.max(3, (Math.log10(s.nm) - lo) / (hi - lo) * 100);
+    return '<div class="srow"><div class="slab"><b>' + s[lang] + '</b><span>' + commas(s.nm) + ' nm</span></div><div class="sbar"><i style="--w:' + pct.toFixed(1) + '%"></i></div></div>';
+  }).join("");
+}
+
+/* ---------- timeline ---------- */
+function renderTimeline(){
+  $("#tl").innerHTML = TL.map(x => '<li><time>' + x.y + '</time><p>' + esc(x[lang]) + '</p></li>').join("");
+}
+
+/* ---------- chessboard ---------- */
+const bd = { n: 10 };
+function buildBoard(){ let h = ""; for (let i = 0; i < 64; i++) h += "<i></i>"; $("#board").innerHTML = h; }
+function renderBoard(){
+  const cells = $("#board").children;
+  for (let i = 0; i < 64; i++) cells[i].className = i + 1 < bd.n ? "on" : (i + 1 === bd.n ? "last" : "");
+  const here = 2n ** BigInt(bd.n - 1), total = 2n ** BigInt(bd.n) - 1n;
+  $("#bdSq").textContent = bd.n;
+  $("#bdHere").textContent = commas(here.toString());
+  $("#bdTotal").textContent = commas(total.toString());
+}
+$("#bdRange").addEventListener("input", e => { bd.n = +e.target.value; renderBoard(); });
+
+/* ---------- chart ---------- */
+const state = { year: 2024, p: 2, hl: CHIPS.length - 1 };
+const X0 = 44, X1 = 408, Y0 = 12, Y1 = 290, YMIN = 1970, YMAX = 2030, LMIN = 3, LMAX = 13;
+const px = y => X0 + (y - YMIN) / (YMAX - YMIN) * (X1 - X0);
+const py = n => Y1 - (Math.log10(n) - LMIN) / (LMAX - LMIN) * (Y1 - Y0);
+const pred = (y, p) => 2300 * Math.pow(2, (y - 1971) / p);
+
+function drawChart(){
+  let s = '<defs><clipPath id="clip"><rect x="' + X0 + '" y="' + Y0 + '" width="' + (X1 - X0) + '" height="' + (Y1 - Y0) + '"/></clipPath></defs>';
+  [[3,"1K"],[5,"100K"],[7,"10M"],[9,"1B"],[11,"100B"],[13,"10T"]].forEach(([e, l]) => {
+    const y = Y1 - (e - LMIN) / (LMAX - LMIN) * (Y1 - Y0);
+    s += '<line class="g" x1="' + X0 + '" x2="' + X1 + '" y1="' + y + '" y2="' + y + '"/><text class="tk" x="' + (X0 - 6) + '" y="' + (y + 3) + '" text-anchor="end">' + l + '</text>';
+  });
+  for (let yr = 1970; yr <= 2030; yr += 10){
+    const x = px(yr);
+    s += '<line class="g" x1="' + x + '" x2="' + x + '" y1="' + Y0 + '" y2="' + Y1 + '"/><text class="tk" x="' + x + '" y="' + (Y1 + 16) + '" text-anchor="middle">' + yr + '</text>';
+  }
+  let d = "";
+  for (let yr = 1971; yr <= 2030; yr++) d += (yr === 1971 ? "M" : "L") + px(yr).toFixed(1) + " " + py(pred(yr, state.p)).toFixed(1) + " ";
+  const mx = px(state.year);
+  s += '<g clip-path="url(#clip)"><path class="pl" d="' + d + '"/><line class="mk" x1="' + mx + '" x2="' + mx + '" y1="' + Y0 + '" y2="' + Y1 + '"/><circle class="pd" cx="' + mx + '" cy="' + py(pred(state.year, state.p)).toFixed(1) + '" r="4.5"/></g>';
+  CHIPS.forEach((c, i) => {
+    const x = px(c.y), y = py(c.n), on = i === state.hl;
+    s += '<circle class="cp' + (on ? " on" : "") + '" cx="' + x + '" cy="' + y + '" r="' + (on ? 6 : 4) + '"/>';
+    if (on){
+      const left = x < 130;
+      s += '<text class="cl" x="' + (left ? x + 10 : x - 10) + '" y="' + (y - 8) + '" text-anchor="' + (left ? "start" : "end") + '">' + c.name + '</text>';
+    }
+  });
+  $("#chart").innerHTML = s;
+}
+function updateExplorer(){
+  drawChart();
+  $("#year").value = state.year;
+  $("#yearOut").textContent = state.year;
+  const c = pred(state.year, state.p);
+  $("#readout").textContent = tpl(t("ex_read"), { y: state.year, c: fmt(c) });
+  $("#doublings").textContent = tpl(t("ex_doublings"), { n: Math.round((state.year - 1971) / state.p * 10) / 10 });
+  $("#check").textContent = tpl(t("ex_check"), { p: fmt(pred(2024, state.p)), a: fmt(208e9) });
+  document.querySelectorAll("#periods button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.v === state.p)));
+  document.querySelectorAll("#chips .chip").forEach((b, i) => b.setAttribute("aria-pressed", String(i === state.hl)));
+}
+function renderPeriods(){
+  $("#periods").innerHTML = PERIODS.map(p => '<button type="button" data-v="' + p.v + '" aria-pressed="false">' + p[lang] + '</button>').join("");
+}
+function renderChips(){
+  $("#chips").innerHTML = CHIPS.map((c, i) =>
+    '<button type="button" class="chip" data-i="' + i + '" aria-pressed="false"><span class="cy">' + c.y + '</span><span class="cn">' + c.name + '</span><span class="cc">' + fmt(c.n) + '</span></button>'
+  ).join("");
+}
+$("#periods").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  state.p = +b.dataset.v; updateExplorer();
+});
+$("#chips").addEventListener("click", e => {
+  const b = e.target.closest(".chip"); if (!b) return;
+  state.hl = +b.dataset.i; state.year = CHIPS[state.hl].y; updateExplorer();
+  $("#chart").scrollIntoView({ block: "nearest" });
+});
+$("#year").addEventListener("input", e => {
+  state.year = +e.target.value;
+  state.hl = CHIPS.findIndex(c => c.y === state.year);
+  updateExplorer();
+});
+
+/* ---------- glossary ---------- */
+function renderGloss(){
+  const q = $("#glq").value.trim().toLowerCase();
+  const list = GLOSS.filter(g => !q || g.t[lang].toLowerCase().indexOf(q) >= 0 || g.d[lang].toLowerCase().indexOf(q) >= 0);
+  $("#glList").innerHTML = list.length
+    ? list.map(g => '<details><summary>' + esc(g.t[lang]) + '</summary><p>' + esc(g.d[lang]) + '</p></details>').join("")
+    : '<p class="muted">' + t("gl_none") + '</p>';
+}
+$("#glq").addEventListener("input", renderGloss);
+
+/* ---------- quiz ---------- */
+const qz = { i: 0, score: 0, picked: null, done: false };
+function renderQuiz(){
+  const box = $("#quizBox");
+  if (qz.done){
+    box.innerHTML = '<h3>' + t("qz_done") + '</h3><p class="score">' + tpl(t("qz_score"), { s: qz.score, n: QUIZ.length }) + '</p><p>' + t(qz.score >= 6 ? "qz_hi" : qz.score >= 4 ? "qz_mid" : "qz_lo") + '</p><button class="btn primary" type="button" data-act="restart">' + t("qz_restart") + '</button>';
+    return;
+  }
+  const q = QUIZ[qz.i];
+  let h = '<p class="qn">' + tpl(t("qz_prog"), { i: qz.i + 1, n: QUIZ.length }) + '</p><h3>' + q.q[lang] + '</h3><div class="opts">';
+  q.o.forEach((o, k) => {
+    let cls = "opt", mark = "";
+    if (qz.picked !== null){
+      if (k === q.a){ cls += " ok"; mark = " ✓"; }
+      else if (k === qz.picked){ cls += " bad"; mark = " ✕"; }
+    }
+    h += '<button type="button" class="' + cls + '" data-act="opt" data-k="' + k + '"' + (qz.picked !== null ? " disabled" : "") + '>' + o[lang] + mark + '</button>';
+  });
+  h += "</div>";
+  if (qz.picked !== null){
+    h += '<p class="exp">' + q.e[lang] + '</p><button class="btn primary" type="button" data-act="next">' + t(qz.i === QUIZ.length - 1 ? "qz_finish" : "qz_next") + '</button>';
+  }
+  box.innerHTML = h;
+}
+$("#quizBox").addEventListener("click", e => {
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const act = b.dataset.act;
+  if (act === "opt" && qz.picked === null){
+    qz.picked = +b.dataset.k;
+    if (qz.picked === QUIZ[qz.i].a) qz.score++;
+  } else if (act === "next"){
+    if (qz.i === QUIZ.length - 1) qz.done = true; else { qz.i++; qz.picked = null; }
+  } else if (act === "restart"){
+    qz.i = 0; qz.score = 0; qz.picked = null; qz.done = false;
+  }
+  renderQuiz();
+});
+
+/* ---------- team ---------- */
+const initial = s => esc(Array.from(String(s).trim())[0] || "");
+function renderTeam(){
+  const name = SITE.builder[lang];
+  $("#builder").innerHTML = '<div class="av big">' + initial(name) + '</div><div><p class="role">' + t("role_builder") + '</p><h3 class="bname">' + esc(name) + '</h3></div>';
+  $("#members").innerHTML = SITE.team.map(m =>
+    '<li class="mem"><div class="av">' + initial(m[lang]) + '</div><div><p class="role">' + t("role_member") + '</p><p class="mname">' + esc(m[lang]) + '</p></div></li>'
+  ).join("");
+  const sch = [SITE.school[lang], SITE.year].filter(Boolean).join(" · ");
+  $("#school").textContent = sch; $("#school").hidden = !sch;
+  $("#heroBy").innerHTML = esc(tpl(t("hero_by"), { name: "\u0000" })).replace("\u0000", "<b>" + esc(name) + "</b>");
+  $("#footer").textContent = tpl(t("foot"), { name: name });
+}
+
+/* ---------- theme + language ---------- */
+function effTheme(){
+  const a = document.documentElement.getAttribute("data-theme");
+  if (a) return a;
+  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+function themeLabel(){ $("#btnTheme").textContent = t(effTheme() === "dark" ? "theme_to_light" : "theme_to_dark"); }
+$("#btnTheme").addEventListener("click", () => {
+  const next = effTheme() === "dark" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", next);
+  try { localStorage.setItem("theme", next); } catch (e) {}
+  themeLabel();
+});
+$("#btnLang").addEventListener("click", () => {
+  lang = lang === "ar" ? "en" : "ar";
+  try { localStorage.setItem("lang", lang); } catch (e) {}
+  applyLang();
+});
+
+function applyLang(){
+  const r = document.documentElement;
+  r.lang = lang; r.dir = lang === "ar" ? "rtl" : "ltr";
+  document.title = t("title");
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+  const bl = $("#btnLang");
+  bl.textContent = lang === "ar" ? "English" : "العربية";
+  bl.setAttribute("lang", lang === "ar" ? "en" : "ar");
+  $("#chart").setAttribute("aria-label", t("ex_aria"));
+  $("#glq").placeholder = t("gl_search");
+  $("#glq").setAttribute("aria-label", t("gl_search"));
+  renderPeriods(); renderChips(); renderTeam(); renderSwitch(); renderBits(); renderScale(); renderTimeline();
+  renderBoard(); updateExplorer(); renderGloss(); renderDbl(); renderQuiz(); themeLabel();
+}
+
+buildGrid();
+buildBoard();
+applyLang();
+runCounter();
+initNet();
+initProgress();
+initReveal();
+</script>
+</body>
+</html>
